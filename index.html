@@ -885,7 +885,7 @@
     // =========================================================
     // CONFIGURATION (Optional — paste your IDs before deploying)
     // =========================================================
-    const https://script.google.com/macros/s/AKfycbyzVcYFkz-aXgPUx-3b1f0BdAltejvGgVe97i7qrtPhczVYnFCl0meEETkxZs7uCUm_/exec = ''; // Paste your Google Apps Script Web App URL for shared RSVPs & Wishes
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzVcYFkz-aXgPUx-3b1f0BdAltejvGgVe97i7qrtPhczVYnFCl0meEETkxZs7uCUm_/exec';
     const GA_MEASUREMENT_ID = ''; // Optional: Paste your Google Analytics 4 ID (e.g. 'G-XXXXXXXXXX')
 
     // Initialize Google Analytics 4 if configured
@@ -954,16 +954,25 @@
     function openInvitation() {
       if (isOpening) return;
       isOpening = true;
-      trackEvent('open_invitation');
-      envelopeCard.classList.add('opening');
+      try { trackEvent('open_invitation'); } catch (e) {}
+      if (envelopeCard) envelopeCard.classList.add('opening');
       setTimeout(() => {
-        overlay.classList.add('is-hidden');
-        startPetals();
-        triggerPetalShower(24);
+        if (overlay) {
+          overlay.classList.add('is-hidden');
+          overlay.style.pointerEvents = 'none';
+        }
+        try { startPetals(); } catch (e) {}
+        try { triggerPetalShower(24); } catch (e) {}
+        setTimeout(() => {
+          if (overlay) overlay.style.display = 'none';
+        }, 850);
       }, 500);
     }
-    document.getElementById('wax-seal-btn').addEventListener('click', openInvitation);
-    document.getElementById('open-invite-btn').addEventListener('click', openInvitation);
+    window.openInvitation = openInvitation;
+    const waxBtn = document.getElementById('wax-seal-btn');
+    const openBtn = document.getElementById('open-invite-btn');
+    if (waxBtn) waxBtn.addEventListener('click', openInvitation);
+    if (openBtn) openBtn.addEventListener('click', openInvitation);
 
     // 2. Mobile Nav
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
